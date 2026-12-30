@@ -1,4 +1,5 @@
 // Jalankan setelah seed, server menyala: BASE_URL=http://localhost:3000 node tests/master.js
+require('dotenv').config();
 const assert = require('assert');
 const base = `${process.env.BASE_URL || 'http://localhost:3000'}/api/v1`;
 let token;
@@ -8,8 +9,9 @@ const call = async (method, path, data) => {
 };
 (async () => {
   const x = String(Date.now()).slice(-8);
-  const akun = { role: 'guru', nip: x, nama: 'Guru Uji', email: `g${x}@uji.id`, password: 'rahasia123' };
-  await call('POST', '/auth/register', akun);
+  const akun = { role: 'guru', kodeSekolah: process.env.KODE_GURU, nip: x, nama: 'Guru Uji', email: `g${x}@uji.id`, password: 'rahasia123' };
+  assert.strictEqual((await call('POST', '/auth/register', { ...akun, kodeSekolah: 'salah' })).s, 403);
+  assert.strictEqual((await call('POST', '/auth/register', akun)).s, 201);
   token = (await call('POST', '/auth/login', akun)).d.accessToken;
   const y = 2100 + (Number(x) % 800);
   const tahunAjaran = `${y}/${y + 1}`;

@@ -25,6 +25,8 @@ const config = {
     bcryptRounds: 10,
     minPasswordLength: 8, // REQ-5, NFR-11
   },
+  // Kode rahasia untuk registrasi Guru. Kosong = registrasi Guru ditutup.
+  kodeGuru: (process.env.KODE_GURU || '').trim(),
   session: {
     idleTimeoutMinutes: num(process.env.SESSION_IDLE_TIMEOUT_MINUTES, 30), // REQ-11
   },

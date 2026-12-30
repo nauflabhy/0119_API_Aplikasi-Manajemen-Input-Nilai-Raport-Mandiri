@@ -1,3 +1,4 @@
+require('dotenv').config();
 /**
  * Smoke test end-to-end terhadap server yang sedang berjalan.
  * Prasyarat: server aktif + `npm run seed` sudah dijalankan.
@@ -52,11 +53,11 @@ const test = async (name, fn) => {
     for (const f of ['nip', 'nama', 'email', 'password']) assert.ok(fields.includes(f), `kolom ${f}`);
   });
   await test('REQ-3: registrasi Guru', async () => {
-    const r = await call('POST', '/auth/register', { body: { role: 'guru', nip, nama: 'Bu Sari', email: guruEmail, password: pass } });
+    const r = await call('POST', '/auth/register', { body: { role: 'guru', kodeSekolah: process.env.KODE_GURU, nip, nama: 'Bu Sari', email: guruEmail, password: pass } });
     assert.equal(r.status, 201);
   });
   await test('REQ-5: NIP & email unik -> 409', async () => {
-    const r = await call('POST', '/auth/register', { body: { role: 'guru', nip, nama: 'Dobel', email: guruEmail, password: pass } });
+    const r = await call('POST', '/auth/register', { body: { role: 'guru', kodeSekolah: process.env.KODE_GURU, nip, nama: 'Dobel', email: guruEmail, password: pass } });
     assert.equal(r.status, 409);
     const fields = r.body.errors.map((e) => e.field).sort();
     assert.deepEqual(fields, ['email', 'nip']);

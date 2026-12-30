@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const config = require('../config/env');
 const { db } = require('../models');
@@ -9,6 +10,9 @@ const logger = require('../utils/logger');
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-timing', config.security.bcryptRounds);
 
 const GENERIC_LOGIN_ERROR = 'Email atau kata sandi salah'; // REQ-7
+
+const hash = (s) => crypto.createHash('sha256').update(String(s ?? '').trim()).digest();
+const kodeGuruBenar = (kode) => config.kodeGuru !== '' && crypto.timingSafeEqual(hash(kode), hash(config.kodeGuru));
 
 /** Profil yang dikirim ke aplikasi (tanpa password / status kunci). */
 const buildProfile = async (role, account) => {
@@ -33,6 +37,14 @@ class AuthService {
 
   /** REQ-2..6 */
   static async register(data, ctx = {}) {
+    // Diperiksa paling awal agar orang tanpa kode tidak bisa mengecek NIP / email terdaftar
+    if (data.role === 'guru' && !kodeGuruBenar(data.kodeSekolah)) {
+      logger.warn('register_guru_rejected', { ip: ctx.ip });
+      throw new AppError(403, 'Kode sekolah tidak valid', {
+        code: 'INVALID_SCHOOL_CODE',
+        errors: [{ field: 'kodeSekolah', message: 'Kode sekolah tidak valid' }],
+      });
+    }
     const t = await db.sequelize.transaction();
     try {
       const errors = [];
