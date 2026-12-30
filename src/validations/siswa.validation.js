@@ -8,7 +8,8 @@ const dataSiswa = [
     .isLength({ max: 30 }).withMessage('NIS maksimal 30 karakter')
     .matches(/^[0-9]+$/).withMessage('NIS hanya boleh berisi angka'),
   body('nama').trim().notEmpty().withMessage('Nama wajib diisi')
-    .isLength({ max: 120 }).withMessage('Nama maksimal 120 karakter'),
+    .isLength({ max: 120 }).withMessage('Nama maksimal 120 karakter')
+    .bail().matches(/^[\p{L} .'-]+$/u).withMessage('Nama tidak boleh berisi angka atau simbol'),
   body('kelasId').notEmpty().withMessage('Kelas wajib dipilih')
     .bail().isInt({ min: 1 }).withMessage('Kelas tidak valid').toInt(),
 ];

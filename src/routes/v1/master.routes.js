@@ -11,7 +11,8 @@ const guru = [authenticate, authorize('guru')];
 const id = (name) => param(name).isInt({ min: 1 }).withMessage('ID tidak valid').toInt();
 const teks = (f, label, max) => body(f).isString().withMessage(`${label} wajib diisi`).bail()
   .trim().notEmpty().withMessage(`${label} wajib diisi`)
-  .isLength({ max }).withMessage(`${label} maksimal ${max} karakter`);
+  .isLength({ max }).withMessage(`${label} maksimal ${max} karakter`)
+  .bail().matches(/^[\p{L}\p{N} .-]+$/u).withMessage(`${label} tidak boleh berisi simbol`);
 const tahun = body('tahunAjaran').isString().trim()
   .custom((v) => /^\d{4}\/\d{4}$/.test(v) && Number(v.slice(5)) === Number(v.slice(0, 4)) + 1)
   .withMessage('Tahun ajaran berformat yyyy/yyyy, mis. 2026/2027');

@@ -25,7 +25,8 @@ exports.register = [
     .bail().isInt({ min: 1 }).withMessage('Kelas tidak valid').toInt(),
   body('nama')
     .trim().notEmpty().withMessage('Nama wajib diisi')
-    .isLength({ max: 120 }).withMessage('Nama maksimal 120 karakter'),
+    .isLength({ max: 120 }).withMessage('Nama maksimal 120 karakter')
+    .bail().matches(/^[\p{L} .'-]+$/u).withMessage('Nama tidak boleh berisi angka atau simbol'),
   body('email')
     .trim().notEmpty().withMessage('Email wajib diisi')
     .isEmail().withMessage('Format email tidak valid')
