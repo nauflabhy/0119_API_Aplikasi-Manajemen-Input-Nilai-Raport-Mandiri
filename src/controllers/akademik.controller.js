@@ -3,7 +3,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { ok } = require('../utils/response');
 
 exports.semester = asyncHandler(async (req, res) => {
-  ok(res, await AkademikService.listSemester({ aktif: req.query.aktif }), 'Data semester berhasil diambil');
+  ok(res, await AkademikService.listSemester({ aktif: req.query.aktif, search: req.query.search }), 'Data semester berhasil diambil');
 });
 
 exports.kelas = asyncHandler(async (req, res) => {

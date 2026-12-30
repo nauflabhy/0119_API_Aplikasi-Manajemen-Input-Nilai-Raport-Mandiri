@@ -7,8 +7,12 @@ const BELUM_ADA_NILAI = 'Belum ada nilai'; // REQ-31
 
 class AkademikService {
   /** REQ-14: pilihan semester Ganjil / Genap pada tahun ajaran aktif */
-  static async listSemester({ aktif } = {}) {
+  static async listSemester({ aktif, search } = {}) {
     const where = {};
+    if (search) {
+      const s = { [Op.like]: `%${escapeLike(search)}%` };
+      where[Op.or] = [{ tahunAjaran: s }, { jenis: s }]; // REQ-42
+    }
     if (aktif !== undefined) where.aktif = aktif === 'true';
     return db.Semester.findAll({ where, order: [['tahunAjaran', 'DESC'], ['jenis', 'ASC']] });
   }
@@ -19,7 +23,9 @@ class AkademikService {
     if (search) where.nama = { [Op.like]: `%${escapeLike(search)}%` };
 
     if (requester.role === 'guru') {
-      return db.Kelas.findAll({ where, order: [['nama', 'ASC']] });
+      // REQ-44: sertakan jumlah siswa
+      const rows = await db.Kelas.findAll({ where, order: [['nama', 'ASC']] });
+      return Promise.all(rows.map(async (k) => ({ ...k.get(), jumlahSiswa: await db.Siswa.count({ where: { kelasId: k.id } }) })));
     }
     if (!requester.siswa) return [];
     return db.Kelas.findAll({ where: { ...where, id: requester.siswa.kelasId }, order: [['nama', 'ASC']] });
