@@ -38,6 +38,7 @@ exports.register = [
 ];
 
 exports.login = [
+  body('role').optional().isIn(['guru', 'siswa']).withMessage('Jenis akun harus guru atau siswa'),
   body('email').trim().notEmpty().withMessage('Email wajib diisi')
     .isEmail().withMessage('Format email tidak valid')
     .normalizeEmail({ gmail_remove_dots: false, gmail_remove_subaddress: false }),

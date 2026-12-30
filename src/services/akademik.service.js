@@ -25,7 +25,7 @@ class AkademikService {
     if (requester.role === 'guru') {
       // REQ-44: sertakan jumlah siswa
       const rows = await db.Kelas.findAll({ where, order: [['nama', 'ASC']] });
-      return Promise.all(rows.map(async (k) => ({ ...k.get(), jumlahSiswa: await db.Siswa.count({ where: { kelasId: k.id } }) })));
+      return Promise.all(rows.map(async (k) => ({ ...k.get(), jumlahSiswa: await db.Siswa.count({ where: { kelasId: k.id, disetujui: true } }) })));
     }
     if (!requester.siswa) return [];
     return db.Kelas.findAll({ where: { ...where, id: requester.siswa.kelasId }, order: [['nama', 'ASC']] });
@@ -53,7 +53,7 @@ class AkademikService {
   static async listSiswa({ kelasId, semesterId, search }) {
     const { kelas, semester } = await AkademikService.resolveKelasSemester(kelasId, semesterId);
 
-    const siswaWhere = { kelasId };
+    const siswaWhere = { kelasId, disetujui: true };
     if (search) {
       const like = { [Op.like]: `%${escapeLike(search)}%` };
       siswaWhere[Op.or] = [{ nama: like }, { nis: like }];

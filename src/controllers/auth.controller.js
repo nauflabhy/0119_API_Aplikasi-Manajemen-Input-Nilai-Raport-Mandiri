@@ -12,7 +12,7 @@ exports.register = asyncHandler(async (req, res) => {
 });
 
 exports.login = asyncHandler(async (req, res) => {
-  const data = await AuthService.login(req.body.email, req.body.password, { ip: req.ip });
+  const data = await AuthService.login(req.body.email, req.body.password, { ip: req.ip, role: req.body.role });
   ok(res, data, 'Login berhasil');
 });
 

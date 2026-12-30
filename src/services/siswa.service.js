@@ -12,7 +12,33 @@ const cari = async (id) => {
 class SiswaService {
   /** REQ-53: memakai alur registrasi agar cek unik dan hash kata sandi sama. */
   static async create(data, ctx) {
-    return AuthService.register({ ...data, role: 'siswa' }, ctx);
+    return AuthService.register({ ...data, role: 'siswa' }, { ...ctx, disetujui: true }); // ditambah Guru: langsung aktif
+  }
+
+  /** Akun yang mendaftar sendiri dan belum diputuskan */
+  static async pending() {
+    const [rows, kelas] = await Promise.all([
+      db.Siswa.findAll({ where: { disetujui: false }, order: [['nama', 'ASC']] }),
+      db.Kelas.findAll(),
+    ]);
+    const nama = new Map(kelas.map((k) => [k.id, k.nama]));
+    return rows.map((s) => ({ id: s.id, nis: s.nis, nama: s.nama, email: s.email, kelas: nama.get(s.kelasId) || '-' }));
+  }
+
+  static async approve(id, guruId) {
+    const siswa = await cari(id);
+    await siswa.update({ disetujui: true });
+    logger.audit('siswa_approved', { siswaId: id, guruId });
+    return { id };
+  }
+
+  /** Menolak = menghapus akun yang masih menunggu, supaya NIS dan email bisa dipakai lagi */
+  static async reject(id, guruId) {
+    const siswa = await cari(id);
+    if (siswa.disetujui) throw new AppError(409, 'Akun sudah disetujui', { code: 'ALREADY_APPROVED' });
+    await siswa.destroy();
+    logger.audit('siswa_rejected', { siswaId: id, guruId });
+    return { id };
   }
 
   /** REQ-55: ubah NIS, nama, kelas. Baris nilai tidak disentuh. */

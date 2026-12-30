@@ -113,6 +113,18 @@ const test = async (name, fn) => {
     assert.equal(g.user.role, 'guru');
     assert.equal(g.expiresIn, 900);
   });
+  await test('Persetujuan: siswa baru ditolak login sampai disetujui Guru', async () => {
+    const belum = await call('POST', '/auth/login', { body: { email: siswaEmail, password: pass } });
+    assert.equal(belum.status, 403);
+    assert.equal(belum.body.code, 'ACCOUNT_PENDING');
+    const daftar = await call('GET', '/siswa/pending', { token: g.accessToken });
+    const baru = daftar.body.data.filter((x) => [nis1, nis2, nis3].includes(x.nis));
+    assert.equal(baru.length, 3);
+    for (const x of baru) {
+      assert.equal((await call('POST', `/siswa/${x.id}/setujui`, { token: g.accessToken })).status, 200);
+    }
+    assert.equal((await call('DELETE', `/siswa/${baru[0].id}/tolak`, { token: g.accessToken })).status, 409);
+  });
   await test('Login Siswa', async () => {
     const r = await call('POST', '/auth/login', { body: { email: siswaEmail, password: pass } });
     s = r.body.data;

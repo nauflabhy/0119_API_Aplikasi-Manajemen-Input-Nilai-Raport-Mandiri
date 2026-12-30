@@ -13,3 +13,15 @@ exports.update = asyncHandler(async (req, res) => {
 exports.remove = asyncHandler(async (req, res) => {
   ok(res, await SiswaService.remove(req.params.siswaId, req.user.id), 'Siswa berhasil dihapus');
 });
+
+exports.pending = asyncHandler(async (req, res) => {
+  ok(res, await SiswaService.pending(), 'Daftar pendaftar');
+});
+
+exports.approve = asyncHandler(async (req, res) => {
+  ok(res, await SiswaService.approve(req.params.siswaId, req.user.id), 'Akun siswa disetujui');
+});
+
+exports.reject = asyncHandler(async (req, res) => {
+  ok(res, await SiswaService.reject(req.params.siswaId, req.user.id), 'Pendaftaran ditolak');
+});

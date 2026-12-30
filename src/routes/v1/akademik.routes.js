@@ -18,6 +18,11 @@ router.get('/kelas/:kelasId/siswa', authorize('guru'), v.daftarSiswa, validate, 
 // Guru (atau Siswa untuk dirinya sendiri): mata pelajaran + nilai akhir (REQ-20)
 router.get('/siswa/:siswaId/mapel', v.mapelSiswa, validate, c.mapelSiswa);
 
+// Guru: persetujuan akun siswa yang mendaftar sendiri
+router.get('/siswa/pending', authorize('guru'), siswa.pending);
+router.post('/siswa/:siswaId/setujui', authorize('guru'), sv.remove, validate, siswa.approve);
+router.delete('/siswa/:siswaId/tolak', authorize('guru'), sv.remove, validate, siswa.reject);
+
 // Guru: kelola data siswa (REQ-53, REQ-55, REQ-56)
 router.post('/siswa', authorize('guru'), sv.create, validate, siswa.create);
 router.put('/siswa/:siswaId', authorize('guru'), sv.update, validate, siswa.update);

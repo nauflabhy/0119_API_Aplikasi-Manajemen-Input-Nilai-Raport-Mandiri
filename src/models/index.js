@@ -45,6 +45,11 @@ const db = {
 const connectDB = async () => {
   await sequelize.authenticate();
   await sequelize.sync();
+  // sync() tidak mengubah tabel lama: tambahkan kolom baru, akun lama dianggap sudah disetujui
+  const qi = sequelize.getQueryInterface();
+  if (!(await qi.describeTable('siswa')).disetujui) {
+    await qi.addColumn('siswa', 'disetujui', db.Siswa.getAttributes().disetujui);
+  }
 };
 
 module.exports = { db, connectDB };

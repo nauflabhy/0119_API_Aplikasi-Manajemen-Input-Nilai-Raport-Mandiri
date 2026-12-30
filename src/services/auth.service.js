@@ -85,7 +85,7 @@ class AuthService {
         );
       } else {
         account = await db.Siswa.create(
-          { nis: data.nis, nama: data.nama, email: data.email, password, kelasId: kelas.id },
+          { nis: data.nis, nama: data.nama, email: data.email, password, kelasId: kelas.id, disetujui: ctx.disetujui === true },
           { transaction: t },
         );
       }
@@ -102,9 +102,10 @@ class AuthService {
   /** REQ-1, REQ-7, REQ-12 */
   static async login(email, password, ctx = {}) {
     // unscoped(): ambil kolom password & status kunci yang disembunyikan secara bawaan
+    // ctx.role = peran yang dipilih di layar Masuk; hanya akun peran itu yang dicari
     let role = 'guru';
-    let account = await db.Guru.unscoped().findOne({ where: { email } });
-    if (!account) {
+    let account = ctx.role === 'siswa' ? null : await db.Guru.unscoped().findOne({ where: { email } });
+    if (!account && ctx.role !== 'guru') {
       role = 'siswa';
       account = await db.Siswa.unscoped().findOne({ where: { email } });
     }
@@ -138,6 +139,11 @@ class AuthService {
       }
       logger.warn('login_failed', { role, accountId: account.id, email, attempt: failed, ip: ctx.ip }); // NFR-16
       throw new AppError(401, GENERIC_LOGIN_ERROR, { code: 'INVALID_CREDENTIALS' });
+    }
+
+    // Diperiksa setelah kata sandi benar agar status akun tidak bisa ditebak orang lain
+    if (role === 'siswa' && !account.disetujui) {
+      throw new AppError(403, 'Akun Anda masih menunggu persetujuan Guru', { code: 'ACCOUNT_PENDING' });
     }
 
     if (account.failedLoginCount > 0 || account.lockedUntil) {

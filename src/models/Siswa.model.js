@@ -9,6 +9,8 @@ const Siswa = sequelize.define('Siswa', {
   nama: { type: DataTypes.STRING(120), allowNull: false },
   email: { type: DataTypes.STRING(150), allowNull: false, unique: true },
   password: { type: DataTypes.STRING, allowNull: false },
+  // false = mendaftar sendiri dan menunggu persetujuan Guru
+  disetujui: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   failedLoginCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   lockedUntil: { type: DataTypes.DATE, allowNull: true },
 }, {
